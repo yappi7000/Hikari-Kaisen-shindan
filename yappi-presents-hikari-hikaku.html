@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📡 光回線比較ツール | やっぴ〜Presents</title>
+<style>
+  :root{
+    --navy:#0B2545;
+    --blue:#1E5EFF;
+    --blue-light:#EAF1FF;
+    --blue-mid:#DCE9FF;
+    --sky:#F3F7FC;
+    --white:#FFFFFF;
+    --ink:#101828;
+    --sub:#5B6472;
+    --green:#0E9F6E;
+    --amber:#E8A400;
+    --line:#E2E9F5;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:"Zen Kaku Gothic New","Noto Sans JP",-apple-system,"Hiragino Kaku Gothic ProN",sans-serif;
+    background:linear-gradient(180deg,var(--sky) 0%, #EDF3FC 100%);
+    color:var(--ink);
+    padding-bottom:60px;
+  }
+  a{color:inherit;}
+  .wrap{max-width:720px;margin:0 auto;padding:0 18px;}
+
+  header.hero{
+    background:linear-gradient(135deg,var(--navy) 0%, #123B7A 55%, var(--blue) 100%);
+    color:#fff;
+    padding:34px 18px 46px;
+    border-radius:0 0 28px 28px;
+    position:relative;
+    overflow:hidden;
+  }
+  header.hero::after{
+    content:"";
+    position:absolute; right:-60px; top:-60px;
+    width:220px;height:220px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,255,255,.18),transparent 70%);
+  }
+  .brand-row{display:flex;justify-content:space-between;align-items:center;}
+  .brand{
+    display:flex;align-items:center;gap:8px;
+    font-size:13px;letter-spacing:.06em;color:#BFD3FF;
+    font-weight:700;
+  }
+  .brand .dot{width:6px;height:6px;background:#7FB2FF;border-radius:50%;}
+  .xlink{
+    display:flex;align-items:center;gap:5px;
+    font-size:12px;font-weight:700;color:#D9E6FF;text-decoration:none;
+    background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);
+    padding:5px 10px;border-radius:999px;
+  }
+  h1{
+    font-size:26px;line-height:1.35;margin:10px 0 6px;
+    font-weight:800;
+  }
+  h1 span{color:#8FC1FF;}
+  .hero p{margin:0;color:#D9E6FF;font-size:14.5px;}
+  .ver-badge{
+    display:inline-flex;align-items:center;gap:6px;
+    margin-top:16px;background:rgba(255,255,255,.12);
+    border:1px solid rgba(255,255,255,.25);
+    padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;
+  }
+
+  .card{
+    background:var(--white);
+    border-radius:var(--radius);
+    padding:22px 20px;
+    margin-top:18px;
+    box-shadow:0 6px 20px rgba(16,24,40,.06);
+    border:1px solid var(--line);
+  }
+  .step-label{
+    display:flex;align-items:center;gap:10px;margin-bottom:16px;
+  }
+  .step-num{
+    width:26px;height:26px;border-radius:8px;background:var(--blue);
+    color:#fff;font-size:13px;font-weight:800;
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .step-label h2{font-size:16px;margin:0;font-weight:800;}
+  .step-label .opt{font-size:11px;color:var(--sub);font-weight:600;margin-left:auto;}
+
+  .bigchoice{display:flex;gap:12px;}
+  .bigchoice label{
+    flex:1;border:1.5px solid var(--line);border-radius:14px;padding:18px 12px;
+    text-align:center;cursor:pointer;transition:.15s;
+  }
+  .bigchoice label.active{border-color:var(--blue);background:var(--blue-light);box-shadow:0 4px 14px rgba(30,94,255,.15);}
+  .bigchoice input{display:none;}
+  .bigchoice .ic{font-size:26px;}
+  .bigchoice .tt{font-size:13.5px;font-weight:800;color:var(--navy);margin-top:6px;}
+  .bigchoice .dd{font-size:11px;color:var(--sub);margin-top:2px;}
+
+  .chiprow{display:flex;flex-direction:column;gap:10px;}
+  .chip{
+    display:flex;align-items:center;gap:12px;
+    border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;
+    cursor:pointer;transition:.15s;
+  }
+  .chip.active{border-color:var(--blue);background:var(--blue-light);}
+  .chip input{accent-color:var(--blue);width:16px;height:16px;flex-shrink:0;}
+  .chip .cbadge{
+    width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+    font-size:14px;flex-shrink:0;
+  }
+  .chip .ct{font-size:13.5px;font-weight:800;color:var(--navy);}
+  .chip .cd{font-size:11px;color:var(--sub);margin-top:1px;}
+
+  .cta{
+    width:100%;padding:16px;border:none;border-radius:14px;
+    background:linear-gradient(135deg,var(--blue),#0A3FCF);
+    color:#fff;font-size:15.5px;font-weight:800;letter-spacing:.02em;
+    cursor:pointer;margin-top:22px;box-shadow:0 8px 20px rgba(30,94,255,.35);
+  }
+  .cta:active{transform:translateY(1px);}
+
+  #results{display:none;}
+  .result-head{text-align:center;margin-bottom:18px;}
+  .result-head .eyebrow{font-size:12px;font-weight:800;color:var(--blue);letter-spacing:.06em;}
+  .result-head h2{font-size:20px;margin:6px 0 0;font-weight:800;color:var(--navy);}
+
+  .sortrow{display:flex;gap:6px;margin-bottom:16px;}
+  .sortrow button{
+    flex:1;padding:9px 6px;border-radius:10px;border:1.5px solid var(--line);
+    background:var(--sky);color:var(--sub);font-size:11.5px;font-weight:700;cursor:pointer;
+  }
+  .sortrow button.active{background:var(--blue);border-color:var(--blue);color:#fff;}
+
+  .rank-card{
+    border:1.5px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;
+    position:relative;background:#fff;
+  }
+  .rank-card.top{border-color:var(--blue);box-shadow:0 6px 18px rgba(30,94,255,.15);}
+  .rank-badge{
+    position:absolute;top:-11px;left:14px;
+    background:var(--blue);color:#fff;font-size:11px;font-weight:800;
+    padding:3px 10px;border-radius:999px;
+  }
+  .rank-card.top .rank-badge{background:var(--amber);}
+  .rc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-top:6px;}
+  .rc-name{font-size:15px;font-weight:800;color:var(--navy);}
+  .rc-cat{font-size:11px;color:var(--sub);margin-top:2px;}
+  .rc-price{text-align:right;}
+  .rc-price .p{font-size:19px;font-weight:900;color:var(--blue);}
+  .rc-price .p small{font-size:11px;font-weight:700;color:var(--sub);}
+  .rc-strike{font-size:11.5px;color:var(--sub);text-decoration:line-through;margin-top:2px;}
+  .rc-note{font-size:11.5px;color:var(--sub);margin-top:8px;line-height:1.6;}
+  .rc-set{
+    margin-top:10px;background:var(--blue-light);border-radius:10px;padding:8px 10px;
+    font-size:11.5px;color:var(--navy);font-weight:700;
+  }
+  .rc-tags{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
+  .rc-tags span{
+    font-size:10.5px;font-weight:700;background:var(--sky);color:var(--sub);
+    padding:3px 8px;border-radius:999px;border:1px solid var(--line);
+  }
+
+  .disclaimer{
+    font-size:10.5px;color:var(--sub);line-height:1.8;margin-top:16px;
+    border-top:1px dashed var(--line);padding-top:14px;
+  }
+
+  .line-cta{
+    display:block;text-align:center;text-decoration:none;
+    background:#06C755;color:#fff;font-weight:800;font-size:14px;
+    padding:14px;border-radius:14px;margin-top:20px;
+  }
+  .line-cta small{display:block;font-weight:600;font-size:11px;opacity:.9;margin-top:2px;}
+
+  footer{text-align:center;font-size:11px;color:var(--sub);margin-top:26px;}
+  footer .fbrand{font-weight:800;color:var(--navy);}
+  footer .fx{
+    display:inline-flex;align-items:center;gap:5px;margin-top:8px;
+    color:var(--blue);text-decoration:none;font-weight:700;font-size:12px;
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="brand-row">
+      <div class="brand"><span class="dot"></span>やっぴ〜Presents</div>
+      <a class="xlink" href="https://x.com/8p_thankyou" target="_blank" rel="noopener">𝕏 @8p_thankyou</a>
+    </div>
+    <h1>光回線<span> かしこい選び方</span></h1>
+    <p>住居タイプと今のスマホキャリアを選ぶだけ。セット割まで込みで一番安い光回線が分かります。</p>
+    <div class="ver-badge">⚡ 2026年8月版・主要6キャリア対応</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="card">
+    <div class="step-label"><div class="step-num">1</div><h2>接続タイプ</h2></div>
+    <div class="bigchoice" id="connChoice">
+      <label class="active" data-v="hikari"><input type="radio" name="conn"><div class="ic">📡</div><div class="tt">光回線</div><div class="dd">工事あり・速度重視</div></label>
+      <label data-v="router"><input type="radio" name="conn"><div class="ic">📶</div><div class="tt">ホームルーター</div><div class="dd">工事不要・届いてすぐ使える</div></label>
+    </div>
+  </div>
+
+  <div class="card" id="homeCard">
+    <div class="step-label"><div class="step-num">2</div><h2>住居のタイプ</h2></div>
+    <div class="bigchoice" id="homeChoice">
+      <label class="active" data-v="mansion"><input type="radio" name="home"><div class="ic">🏢</div><div class="tt">マンション・アパート</div><div class="dd">集合住宅</div></label>
+      <label data-v="house"><input type="radio" name="home"><div class="ic">🏡</div><div class="tt">一戸建て</div><div class="dd">戸建て住宅</div></label>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="step-label"><div class="step-num">3</div><h2>現在のスマホキャリア</h2><span class="opt">セット割の計算に使用</span></div>
+    <div class="chiprow" id="carrierChoice">
+      <label class="chip active" data-v="none"><input type="radio" name="carrier" checked><div class="cbadge" style="background:#EEF1F6;color:#8A93A3;">―</div><div><div class="ct">未選択／なし</div><div class="cd">セット割は計算に含めません</div></div></label>
+      <label class="chip" data-v="docomo"><input type="radio" name="carrier"><div class="cbadge" style="background:#E7F0FF;color:#1E5EFF;">📶</div><div><div class="ct">ドコモ</div><div class="cd">ドコモ光セット割</div></div></label>
+      <label class="chip" data-v="softbank"><input type="radio" name="carrier"><div class="cbadge" style="background:#FFF3D6;color:#B8860B;">🟡</div><div><div class="ct">ソフトバンク</div><div class="cd">おうち割光セット</div></div></label>
+      <label class="chip" data-v="ymobile"><input type="radio" name="carrier"><div class="cbadge" style="background:#F4E9FF;color:#8B3FD1;">🟣</div><div><div class="ct">Y!mobile</div><div class="cd">おうち割光セット（Y!mobile向け）</div></div></label>
+      <label class="chip" data-v="au"><input type="radio" name="carrier"><div class="cbadge" style="background:#FFE8E8;color:#D8383A;">🔴</div><div><div class="ct">au</div><div class="cd">auスマートバリュー</div></div></label>
+      <label class="chip" data-v="uq"><input type="radio" name="carrier"><div class="cbadge" style="background:#E4F8EE;color:#0E9F6E;">🟢</div><div><div class="ct">UQモバイル</div><div class="cd">自宅セット割</div></div></label>
+    </div>
+  </div>
+
+  <button class="cta" onclick="runDiagnosis()">📡 おすすめのプランを比較する</button>
+
+  <div id="results">
+    <div class="card">
+      <div class="result-head">
+        <div class="eyebrow">DIAGNOSIS RESULT</div>
+        <h2>比較結果</h2>
+      </div>
+      <div class="sortrow" id="sortRow">
+        <button data-s="base" class="active">月額が安い順</button>
+        <button data-s="set">セット割後が安い順</button>
+        <button data-s="speed">通信速度が速い順</button>
+      </div>
+      <div id="rankList"></div>
+      <a class="line-cta" href="http://lin.ee/AsTWK4D" target="_blank" rel="noopener">🎁 やっぴ〜LINEで最新キャンペーンをもらう
+        <small>比較結果のスクショを送ると個別相談もOK</small>
+      </a>
+      <div class="disclaimer">
+        ※ 表示料金は税込みの目安です（2026年8月時点）。キャンペーン・工事費・オプション料金は含まれていません。<br>
+        ※ セット割の金額・条件はプランや契約状況により異なります。契約前に必ず公式サイトで最新情報をご確認ください。<br>
+        ※ 本ツールはやっぴ〜独自の簡易モデルによる比較です。
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="fbrand">やっぴ〜Presents</div>
+    通信費のムダをゼロに。あなたの乗り換えを本気でサポートします📡<br>
+    <a class="fx" href="https://x.com/8p_thankyou" target="_blank" rel="noopener">𝕏 @8p_thankyou をフォロー</a>
+  </div>
+</footer>
+
+<script>
+// ===== 光回線データ (2026年8月・目安) =====
+// setCarrier: このキャリアの時だけセット割が乗る
+const HIKARI = [
+  {name:"ドコモ光", mansion:4400, house:5720, setCarrier:["docomo"], setDisc:1100, speed:1, note:"dポイントが貯まる。ドコモユーザーなら鉄板"},
+  {name:"ソフトバンク光", mansion:4180, house:5720, setCarrier:["softbank","ymobile"], setDisc:1100, speed:1, note:"SoftBank/Y!mobileユーザー向け割引が手厚い"},
+  {name:"auひかり", mansion:4455, house:5610, setCarrier:["au","uq"], setDisc:1100, speed:1, note:"独自回線で夜間も比較的安定"},
+  {name:"NURO光", mansion:5200, house:5700, setCarrier:["softbank"], setDisc:1100, speed:2, note:"下り最大2Gbpsクラス。エリア限定あり"},
+  {name:"楽天ひかり", mansion:4180, house:5280, setCarrier:[], setDisc:0, speed:1, note:"シンプル料金。楽天モバイルユーザーは楽天ポイント面で相性◎"},
+  {name:"ビッグローブ光", mansion:4378, house:5478, setCarrier:["au","uq"], setDisc:500, speed:1, note:"auスマートバリュー適用可。独自キャンペーンあり"},
+];
+
+// ===== ホームルーターデータ (2026年8月・目安) =====
+// 住居タイプによる価格差はなし。工事不要ですぐ使えるのが特徴
+const ROUTER = [
+  {name:"ドコモ home 5G", price:4950, setCarrier:["docomo"], setDisc:1100, speed:3, note:"5G対応。工事不要で最短当日から利用可"},
+  {name:"SoftBank Air", price:5368, setCarrier:["softbank","ymobile"], setDisc:1100, speed:2, note:"SoftBank/Y!mobileユーザー向け割引が手厚い"},
+  {name:"au ホームルーター 5G", price:4950, setCarrier:["au","uq"], setDisc:1100, speed:3, note:"auスマートバリューmobile適用で割引"},
+  {name:"UQ WiMAX +5G", price:4818, setCarrier:["uq","au"], setDisc:0, speed:2, note:"契約期間の縛りが緩い会社を選びやすい"},
+  {name:"楽天ターボ", price:4840, setCarrier:[], setDisc:0, speed:2, note:"シンプル料金。エリア確認は事前に必須"},
+];
+
+let connType = "hikari";
+let homeType = "mansion";
+let carrier = "none";
+let sortKey = "base";
+
+document.querySelectorAll('#connChoice label').forEach(l=>{
+  l.addEventListener('click', ()=>{
+    document.querySelectorAll('#connChoice label').forEach(x=>x.classList.remove('active'));
+    l.classList.add('active');
+    connType = l.dataset.v;
+    document.getElementById('homeCard').style.display = connType === 'hikari' ? 'block' : 'none';
+  });
+});
+
+document.querySelectorAll('#homeChoice label').forEach(l=>{
+  l.addEventListener('click', ()=>{
+    document.querySelectorAll('#homeChoice label').forEach(x=>x.classList.remove('active'));
+    l.classList.add('active');
+    homeType = l.dataset.v;
+  });
+});
+
+document.querySelectorAll('#carrierChoice .chip').forEach(l=>{
+  l.addEventListener('click', ()=>{
+    document.querySelectorAll('#carrierChoice .chip').forEach(x=>x.classList.remove('active'));
+    l.classList.add('active');
+    l.querySelector('input').checked = true;
+    carrier = l.dataset.v;
+  });
+});
+
+document.getElementById('sortRow').addEventListener('click', e=>{
+  const b = e.target.closest('button');
+  if(!b) return;
+  document.querySelectorAll('#sortRow button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  sortKey = b.dataset.s;
+  render();
+});
+
+const SPEED_LABEL = {1:"最大1Gbps", 2:"最大2Gbpsクラス", 3:"5G対応・高速"};
+
+function computed(){
+  if(connType === 'router'){
+    return ROUTER.map(r=>{
+      const applies = r.setCarrier.includes(carrier);
+      const setPrice = applies ? Math.max(0, r.price - r.setDisc) : r.price;
+      return {...r, base:r.price, setPrice, applies};
+    });
+  }
+  return HIKARI.map(h=>{
+    const base = homeType === "mansion" ? h.mansion : h.house;
+    const applies = h.setCarrier.includes(carrier);
+    const setPrice = applies ? Math.max(0, base - h.setDisc) : base;
+    return {...h, base, setPrice, applies};
+  });
+}
+
+function sorted(list){
+  const arr = [...list];
+  if(sortKey === "base") arr.sort((a,b)=>a.base-b.base);
+  else if(sortKey === "set") arr.sort((a,b)=>a.setPrice-b.setPrice);
+  else if(sortKey === "speed") arr.sort((a,b)=>b.speed-a.speed);
+  return arr;
+}
+
+function render(){
+  const list = sorted(computed());
+  const rankList = document.getElementById('rankList');
+  rankList.innerHTML = '';
+  const badges = ['🥇 おすすめ1位','🥈 おすすめ2位','🥉 おすすめ3位','4位','5位','6位'];
+  list.forEach((h,i)=>{
+    const div = document.createElement('div');
+    div.className = 'rank-card' + (i===0 ? ' top' : '');
+    div.innerHTML = `
+      <div class="rank-badge">${badges[i] || (i+1)+'位'}</div>
+      <div class="rc-top">
+        <div><div class="rc-name">${h.name}</div><div class="rc-cat">${connType === 'router' ? '住居タイプ不問・工事不要' : (homeType==='mansion' ? 'マンション・アパート向け料金' : '一戸建て向け料金')}</div></div>
+        <div class="rc-price">
+          <div class="p">¥${h.setPrice.toLocaleString()}<small>/月</small></div>
+          ${h.applies ? `<div class="rc-strike">通常 ¥${h.base.toLocaleString()}</div>` : ''}
+        </div>
+      </div>
+      <div class="rc-note">${h.note}</div>
+      ${h.applies ? `<div class="rc-set">🎉 セット割適用中：-¥${h.setDisc.toLocaleString()}/月（対象キャリア回線）</div>` : ''}
+      <div class="rc-tags"><span>${SPEED_LABEL[h.speed]}</span><span>${h.setCarrier.length ? 'セット割あり' : 'セット割なし'}</span></div>
+    `;
+    rankList.appendChild(div);
+  });
+}
+
+function runDiagnosis(){
+  render();
+  document.getElementById('results').style.display = 'block';
+  document.getElementById('results').scrollIntoView({behavior:'smooth', block:'start'});
+}
+</script>
+</body>
+</html>
